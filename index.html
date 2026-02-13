@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine 💖</title>
+
+<!-- Cute Romantic Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#ff9ad5,#ff4da6);
+overflow-x:hidden;
+color:white;
+}
+
+/* Floating Hearts */
+.heart{
+position:fixed;
+bottom:-40px;
+font-size:20px;
+opacity:0.4;
+animation:float 12s linear infinite;
+pointer-events:none;
+}
+
+@keyframes float{
+to{
+transform:translateY(-110vh) rotate(360deg);
+opacity:0;
+}
+}
+
+/* Watermark */
+.watermark{
+position:fixed;
+bottom:20px;
+right:20px;
+font-size:70px;
+opacity:0.3;
+pointer-events:none;
+}
+.watermark span{
+position:absolute;
+}
+.watermark span:nth-child(1){left:0;}
+.watermark span:nth-child(2){left:22px;}
+.watermark span:nth-child(3){left:44px;}
+
+/* Pages */
+.page{
+display:none;
+min-height:100vh;
+padding:40px 20px;
+}
+
+/* First Page */
+#mainPage{
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+height:100vh;
+text-align:center;
+}
+
+h1{
+font-family:'Pacifico',cursive;
+font-size:60px;
+margin-bottom:40px;
+}
+
+button{
+padding:16px 40px;
+border:none;
+border-radius:40px;
+font-size:22px;
+cursor:pointer;
+margin:10px;
+transition:0.3s;
+}
+
+.yes-btn{
+background:#ff2e8b;
+color:white;
+}
+
+.no-btn{
+background:white;
+color:#ff2e8b;
+position:absolute;
+}
+
+/* Menu */
+#menu{
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+gap:25px;
+height:100vh;
+}
+
+.menu-btn{
+background:white;
+color:#ff2e8b;
+font-size:26px;
+}
+
+/* Game */
+.question{
+font-size:32px;
+margin-bottom:25px;
+text-align:center;
+}
+
+.option{
+display:block;
+margin:15px auto;
+padding:15px 30px;
+width:300px;
+background:white;
+color:#ff2e8b;
+border-radius:30px;
+cursor:pointer;
+text-align:center;
+transition:0.3s;
+}
+
+.correct{background:#4CAF50 !important;color:white;}
+.wrong{background:#f44336 !important;color:white;}
+
+/* Photo */
+.photo-block{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+opacity:0;
+transform:translateY(120px) scale(0.8);
+transition:1.5s ease;
+}
+
+.photo-block img{
+width:35%; /* 50% smaller */
+border-radius:25px;
+box-shadow:0 20px 50px rgba(0,0,0,0.5);
+}
+
+.photo-block.show{
+opacity:1;
+transform:translateY(0) scale(1);
+}
+
+/* Letter */
+#letterPage{
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+height:100vh;
+}
+
+#letterPage img{
+width:400px;
+border-radius:20px;
+box-shadow:0 20px 40px rgba(0,0,0,0.4);
+}
+
+.petal{
+position:fixed;
+top:-20px;
+font-size:24px;
+animation:fall 10s linear infinite;
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh) rotate(360deg);
+}
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+<source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="watermark">
+<span>9</span>
+<span>9</span>
+<span>9</span>
+</div>
+
+<!-- MAIN PAGE -->
+<div id="mainPage">
+<h1>Will you be my Valentine? 💖</h1>
+<button class="yes-btn" onclick="showMenu()">Yes 💕</button>
+<button class="no-btn" id="noBtn">No 💔</button>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="page">
+<button class="menu-btn" onclick="openGame()">Game 🎮</button>
+<button class="menu-btn" onclick="openPhoto()">Photo 📸</button>
+<button class="menu-btn" onclick="openLetter()">Letter 💌</button>
+</div>
+
+<!-- GAME -->
+<div id="gamePage" class="page"></div>
+
+<!-- PHOTO -->
+<div id="photoPage" class="page"></div>
+
+<!-- LETTER -->
+<div id="letterPage" class="page">
+<img src="letter.jpg">
+<button class="menu-btn" onclick="goMenu()">Back</button>
+</div>
+
+<script>
+
+/* Start Music On First Click Anywhere */
+document.addEventListener("click",function(){
+document.getElementById("bgMusic").play();
+},{once:true});
+
+/* Floating Hearts */
+setInterval(()=>{
+let heart=document.createElement("div");
+heart.className="heart";
+heart.style.left=Math.random()*100+"%";
+heart.innerText="❤";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),12000);
+},700);
+
+/* NO button run away */
+const noBtn=document.getElementById("noBtn");
+noBtn.addEventListener("mouseover",()=>{
+noBtn.style.top=Math.random()*80+"%";
+noBtn.style.left=Math.random()*80+"%";
+});
+
+/* Page Control */
+function hideAll(){
+document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+}
+
+function showMenu(){
+confetti({particleCount:200,spread:100});
+document.getElementById("mainPage").style.display="none";
+hideAll();
+document.getElementById("menu").style.display="flex";
+}
+
+function goMenu(){
+hideAll();
+document.getElementById("menu").style.display="flex";
+window.scrollTo(0,0);
+}
+
+/* Game */
+const questions=[
+{q:"Boggiy giin tursun udur?",o:["02.14","03.14","11.30","04.14"],c:1},
+{q:"Bidnii anh taniltssan udur?",o:["02.14","03.01","3.14","03.08"],c:3},
+{q:"Bidnii uerhsen udur?",o:["09.16","09.17","09.11","09.21"],c:1}
+];
+
+let current=0;
+
+function openGame(){
+hideAll();
+document.getElementById("gamePage").style.display="block";
+showQuestion();
+}
+
+function showQuestion(){
+const page=document.getElementById("gamePage");
+page.innerHTML="";
+let q=questions[current];
+
+let question=document.createElement("div");
+question.className="question";
+question.innerText=q.q;
+page.appendChild(question);
+
+q.o.forEach((opt,i)=>{
+let btn=document.createElement("div");
+btn.className="option";
+btn.innerText=opt;
+btn.onclick=function(){
+if(i===q.c){
+btn.classList.add("correct");
+confetti({particleCount:120,spread:80});
+setTimeout(()=>{
+current++;
+if(current<questions.length){
+showQuestion();
+}else{
+goMenu();
+}
+},1200);
+}else{
+btn.classList.add("wrong");
+}
+};
+page.appendChild(btn);
+});
+}
+
+/* Photo */
+function openPhoto(){
+hideAll();
+let page=document.getElementById("photoPage");
+page.style.display="block";
+page.innerHTML="";
+
+for(let i=1;i<=19;i++){
+let block=document.createElement("div");
+block.className="photo-block";
+block.innerHTML=`<img src="photo${i}.jpg">`;
+page.appendChild(block);
+}
+
+let backBtn=document.createElement("button");
+backBtn.className="menu-btn";
+backBtn.innerText="Back";
+backBtn.onclick=goMenu;
+page.appendChild(backBtn);
+
+const blocks=document.querySelectorAll(".photo-block");
+
+window.addEventListener("scroll",()=>{
+blocks.forEach(block=>{
+const rect=block.getBoundingClientRect();
+if(rect.top<window.innerHeight-200){
+block.classList.add("show");
+}
+});
+});
+}
+
+/* Letter */
+function openLetter(){
+hideAll();
+document.getElementById("letterPage").style.display="flex";
+
+setInterval(()=>{
+let petal=document.createElement("div");
+petal.className="petal";
+petal.style.left=Math.random()*100+"%";
+petal.innerText="🌹";
+document.body.appendChild(petal);
+setTimeout(()=>petal.remove(),10000);
+},800);
+}
+
+
+
+</script>
+</body>
+</html>
